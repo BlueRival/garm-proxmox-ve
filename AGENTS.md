@@ -1,6 +1,6 @@
 # garm-proxmox-ve
 
-An open-source GARM provider for Proxmox VE, written in Go. Its home page is https://bluerival.com/oss/garm-proxmox-ve.
+An open-source GARM provider for Proxmox VE, written in Go.
 
 - `CONTRIBUTING.md` says how to work on it: "House rules" and "Build and test" for the code, "Releases" for how a
   change reaches users. Follow it.
