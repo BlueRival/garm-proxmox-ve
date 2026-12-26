@@ -1,3 +1,7 @@
+## 0.0.3 - 2026-12-26
+
+- Internal: the smoke test checks what it downloads.
+
 ## 0.0.2 - 2026-12-26
 
 - Fixed: deleting a runner removed its VM number from the exclusion list of backup jobs.
