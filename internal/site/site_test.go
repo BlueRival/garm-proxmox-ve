@@ -35,6 +35,7 @@ type project struct {
 	Type         string            `yaml:"type"`
 	Name         string            `yaml:"name"`
 	Released     bool              `yaml:"released"`
+	Enabled      *bool             `yaml:"enabled"` // false hides the project on the website
 	Categories   []string          `yaml:"categories"`
 	Mascot       string            `yaml:"mascot"`
 	TagLine      string            `yaml:"tag_line"`
