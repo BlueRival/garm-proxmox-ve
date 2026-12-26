@@ -201,7 +201,11 @@ func (s *session) connectRemote(ctx context.Context) error {
 	}
 	if opts.CACertFile == "" && opts.TLSFingerprint == "" && !opts.InsecureSkipVerify {
 		if err := verifyTLS(ctx, apiURL, nil); err != nil {
-			fp, ferr := s.trustCertificate(ctx, apiURL, err)
+			cert, cerr := pve.ServerCertificate(ctx, apiURL)
+			if cerr != nil {
+				return cerr
+			}
+			fp, ferr := s.trustCertificate(cert, apiURL, err)
 			if ferr != nil {
 				return ferr
 			}
@@ -256,13 +260,9 @@ func (s *session) connectRemote(ctx context.Context) error {
 	return nil
 }
 
-// trustCertificate asks whether to trust a certificate that the system does
-// not trust, and returns its fingerprint.
-func (s *session) trustCertificate(ctx context.Context, apiURL string, verifyErr error) (string, error) {
-	cert, err := pve.ServerCertificate(ctx, apiURL)
-	if err != nil {
-		return "", err
-	}
+// trustCertificate asks whether to trust the certificate of apiURL, which the
+// system does not trust, and returns its fingerprint.
+func (s *session) trustCertificate(cert *x509.Certificate, apiURL string, verifyErr error) (string, error) {
 	fp := pve.Fingerprint(cert)
 	s.ui.Warn("this system does not trust the certificate of %s (%v)", hostOf(apiURL), verifyErr)
 	s.ui.Info("Its SHA-256 fingerprint is %s", fp)
@@ -366,7 +366,8 @@ func (s *session) chooseProviderTLS(ctx context.Context) error {
 			return nil
 		}
 	}
-	if verifyTLS(ctx, s.providerURL, nil) == nil {
+	verifyErr := verifyTLS(ctx, s.providerURL, nil)
+	if verifyErr == nil {
 		s.ui.Info("the certificate is trusted by the system")
 		return nil
 	}
@@ -374,9 +375,34 @@ func (s *session) chooseProviderTLS(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("the provider API URL does not answer: %w", err)
 	}
-	s.tls = providerTLS{fingerprint: pve.Fingerprint(cert)}
+	fp := pve.Fingerprint(cert)
+	if !s.certificateConfirmed(fp) {
+		if fp, err = s.trustCertificate(cert, s.providerURL, verifyErr); err != nil {
+			return err
+		}
+	}
+	s.tls = providerTLS{fingerprint: fp}
 	s.ui.Warn("the provider will pin the certificate fingerprint of %s: run init again when this certificate changes", hostOf(s.providerURL))
 	return nil
+}
+
+// certificateConfirmed reports whether the user already trusts the certificate
+// with this fingerprint: for the admin connection, or in the configuration
+// file of an earlier run. With --insecure-skip-verify every certificate counts.
+func (s *session) certificateConfirmed(fingerprint string) bool {
+	if s.adminConn.InsecureSkipVerify {
+		return true
+	}
+	confirmed := []string{s.adminConn.TLSFingerprint}
+	if s.existing != nil {
+		confirmed = append(confirmed, s.existing.Proxmox.TLSFingerprint)
+	}
+	for _, c := range confirmed {
+		if sum, err := config.ParseFingerprint(c); err == nil && config.FormatFingerprint(sum) == fingerprint {
+			return true
+		}
+	}
+	return false
 }
 
 func hostOf(rawURL string) string {

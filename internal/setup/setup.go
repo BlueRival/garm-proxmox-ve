@@ -229,6 +229,8 @@ func Run(ctx context.Context, o Options, env Env) error {
 		s.discover,
 		s.loadExisting,
 		s.resolve,
+		// Before the first change: it can refuse the certificate.
+		s.chooseProviderTLS,
 		s.confirm,
 		s.ensurePool,
 		s.ensureRoles,
@@ -236,7 +238,6 @@ func Run(ctx context.Context, o Options, env Env) error {
 		s.ensureUserAndToken,
 		s.ensureTemplates,
 		s.ensureACLs,
-		s.chooseProviderTLS,
 		s.writeFiles,
 		s.verify,
 	}

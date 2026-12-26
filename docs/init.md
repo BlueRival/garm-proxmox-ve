@@ -138,6 +138,13 @@ given with `--ca-cert-file`, the Proxmox cluster CA (copied to
 by a public CA, or else the certificate fingerprint (`tls_fingerprint`).
 With a fingerprint, run init again after the certificate changes.
 
+init uses a fingerprint without a question only when you already confirmed that
+certificate: for the connection of init itself, or in the configuration file of
+an earlier run. For any other certificate it shows the fingerprint and asks.
+Without a terminal it stops before it changes anything. With
+`--insecure-skip-verify`, init does not ask and uses the fingerprint of the
+certificate the server shows.
+
 ## Removing everything
 
 Run these in the shell of a node, as root. Delete the runner VMs first (in
