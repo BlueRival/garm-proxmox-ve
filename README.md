@@ -1,7 +1,5 @@
 # garm-proxmox-ve
 
-<img src="https://bluerival.com/oss/garm-proxmox-ve/_assets/_mascot/icon_center_300.png" alt="The garm-proxmox-ve border collie" width="180" align="right">
-
 [![Release](https://github.com/BlueRival/garm-proxmox-ve/actions/workflows/release.yml/badge.svg)](https://github.com/BlueRival/garm-proxmox-ve/actions/workflows/release.yml)
 [![codecov](https://codecov.io/gh/BlueRival/garm-proxmox-ve/branch/main/graph/badge.svg)](https://codecov.io/gh/BlueRival/garm-proxmox-ve)
 [![Quality Gate Status](https://sonarqube.us/api/project_badges/measure?project=BlueRival_garm-proxmox-ve&metric=alert_status)](https://sonarqube.us/summary/new_code?id=BlueRival_garm-proxmox-ve)
@@ -9,7 +7,7 @@
 
 **garm-proxmox-ve creates a new virtual machine on Proxmox VE for each GitHub Actions job and deletes it when the job finishes.**
 
-[Home page](https://bluerival.com/oss/garm-proxmox-ve) | [Installation guide](docs/install.md) | [Change log](CHANGELOG.md)
+[Installation guide](docs/install.md) | [Change log](CHANGELOG.md)
 
 If your team runs its own Proxmox VE servers, you can use virtual machines on those servers as GitHub Actions runners. Cloudbase's GitHub Actions Runner Manager (GARM) asks GitHub for jobs and calls garm-proxmox-ve to create the runners.
 
@@ -19,8 +17,6 @@ If your team runs its own Proxmox VE servers, you can use virtual machines on th
 - **IP addresses:** You can assign a fixed IPv4 address to each VM number.
 - **Scale sets:** With a scale set, you don't need a public URL for GARM.
 - **License:** BlueRival makes garm-proxmox-ve available free under the Apache-2.0 license.
-
-<br clear="right">
 
 ## How it works
 

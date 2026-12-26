@@ -45,7 +45,7 @@ Maintainer: The $name Authors <https://github.com/BlueRival/$name>
 Installed-Size: $(du --apparent-size -sk "$files/deb/usr" | cut -f1)
 Section: utils
 Priority: optional
-Homepage: https://bluerival.com/oss/$name
+Homepage: https://github.com/BlueRival/$name
 Description: GARM provider for Proxmox VE
  An external provider for GARM (GitHub Actions Runner Manager). It runs each
  GitHub Actions job in a new Proxmox VE virtual machine.
