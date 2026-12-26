@@ -162,6 +162,11 @@ func (s *session) resolve(ctx context.Context) error {
 	}
 
 	// API URL for the provider.
+	if s.o.ProviderAPIURL != "" {
+		if _, err := config.NormalizeAPIURL(s.o.ProviderAPIURL); err != nil {
+			return fmt.Errorf("--provider-api-url: %w", err)
+		}
+	}
 	def = firstNonEmpty(s.o.ProviderAPIURL, ex.Proxmox.APIURL, s.defaultProviderURL())
 	answer, err = s.ui.AskValid("Proxmox VE API URL that GARM will use", def, func(a string) error {
 		_, err := config.NormalizeAPIURL(a)

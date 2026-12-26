@@ -45,7 +45,7 @@ func TestWrongOptions(t *testing.T) {
 		"storage name":      {func(o *Options) { o.ISOStorage = "a b" }, "invalid storage name"},
 		"storage path":      {func(o *Options) { o.ISOStoragePath = "var/lib" }, "must be absolute"},
 		"no confirmation":   {func(o *Options) { o.Yes = false }, "add --yes"},
-		"provider URL":      {func(o *Options) { o.ProviderAPIURL = "ftp://pve1" }, "scheme must be https or http"},
+		"provider URL":      {func(o *Options) { o.ProviderAPIURL = "ftp://pve1" }, "--provider-api-url: the scheme must be https or http"},
 		"remote, no login":  {func(o *Options) { o.APIURL = "SERVER"; o.InsecureSkipVerify = true }, "pass --admin-token-id or --admin-user"},
 		"remote, untrusted": {func(o *Options) { o.APIURL = "SERVER" }, "pass --tls-fingerprint"},
 		"remote, no secret": {func(o *Options) {
