@@ -94,6 +94,9 @@ func (vm *VM) Publish() {
 // by tests between requests while holding no lock; the server only reads
 // them while handling a request under its own lock.
 type Server struct {
+	// BackupExcludes holds the VMIDs that a backup job leaves out.
+	BackupExcludes []int
+
 	*httptest.Server
 
 	TokenID     string
@@ -446,6 +449,9 @@ func (s *Server) vm(w http.ResponseWriter, r *http.Request, node string, vmid in
 			}
 		}
 		delete(s.vms, vmid)
+		if isTrue(r.FormValue("purge")) {
+			s.BackupExcludes = slices.DeleteFunc(s.BackupExcludes, func(id int) bool { return id == vmid })
+		}
 		s.newTask(w, node, "qmdestroy", strconv.Itoa(vmid), "")
 	case sub == "/status/current" && r.Method == http.MethodGet:
 		if vm.Status == "running" && vm.PowerOffAfterPolls > 0 {
