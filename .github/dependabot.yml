@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/hooks/before-check
+      - /.github/hooks/before-test
+      - /.github/hooks/before-build
+    schedule:
+      interval: weekly

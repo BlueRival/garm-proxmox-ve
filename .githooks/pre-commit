@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Runs the formatter, the linter and the compiler before each commit.
+# Switch it on once in your clone: git config core.hooksPath .githooks
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+unformatted="$(gofmt -l .)"
+if [ -n "$unformatted" ]; then
+  echo "Run gofmt -w on:" >&2
+  echo "$unformatted" >&2
+  exit 1
+fi
+go vet ./...
+golangci-lint run

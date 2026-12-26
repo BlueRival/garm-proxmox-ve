@@ -1,0 +1,29 @@
+{
+  "version": "VERSION",
+  "check": [
+    "golangci-lint run",
+    "go mod tidy -diff",
+    "shellcheck scripts/*.sh .githooks/pre-commit",
+    "go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12",
+    "go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...",
+    "go test -run '^$' -fuzz FuzzPropertyString -fuzztime 30s ./internal/provider"
+  ],
+  "test": { "run": "scripts/test.sh", "on": [{}, { "system": "linux-arm64" }] },
+  "coverage": "coverage.txt",
+  "build": {
+    "run": "scripts/build.sh && mv dist first && scripts/build.sh && diff -r first dist && mv dist/* .",
+    "files": "garm-proxmox-ve_*"
+  },
+  "real": [
+    {
+      "name": "Install",
+      "run": "mkdir -p dist && mv garm-proxmox-ve_* dist/ && scripts/test-build.sh --install",
+      "on": [{}, { "system": "linux-arm64" }]
+    }
+  ],
+  "publish": ["github-release"],
+  "codeql": ["go"],
+  "outside": ["sonarcloud", "socket"],
+  "testTimeMinutes": 10,
+  "tell": ["website"]
+}

@@ -1,0 +1,9 @@
+# Build output
+/garm-proxmox-ve
+/dist/
+/garm-proxmox-ve_*
+/coverage.txt
+
+# Local test files: never commit secrets
+*.secret
+token-secret

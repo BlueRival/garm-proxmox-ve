@@ -1,0 +1,55 @@
+# Configuration for golangci-lint v2: https://golangci-lint.run/
+version: "2"
+
+linters:
+  # errcheck, govet, ineffassign, staticcheck and unused, plus these:
+  enable:
+    - bodyclose
+    - copyloopvar
+    - errorlint
+    - gosec
+    - misspell
+    - unconvert
+    - usestdlibvars
+  settings:
+    gosec:
+      excludes:
+        - G101 # flags names like GARM_PROXMOX_VE_GITHUB_TOKEN; secret scanning covers real ones
+        - G104 # unhandled errors: errcheck already reports them
+        - G204 # running pveum is the job; never through a shell
+        - G304 # reading the files that the administrator names is the job
+    misspell:
+      locale: US
+  exclusions:
+    presets:
+      - std-error-handling
+    # A finding is only switched off here, with its reason. The test in
+    # internal/coderules refuses a nolint comment in the code.
+    rules:
+      # The mock server downloads the address that a test gives it.
+      - path: internal/pvefake/
+        linters:
+          - gosec
+      # The fingerprint of the certificate is checked in place of its chain, and
+      # ServerCertificate only reads the certificate, to show its fingerprint.
+      - path: internal/pve/pve\.go
+        text: "G402:"
+      # VMIDs stay below one billion.
+      - path: internal/pve/pve\.go
+        text: "G115:"
+      # validateNetwork refuses a range that does not fit in its network.
+      - path: internal/config/network\.go
+        text: "G115:"
+      # GARM runs as another user, which must reach the configuration file. The
+      # files keep the secrets private, not their folder.
+      - path: internal/setup/access\.go
+        text: "G301:"
+      # Tests write fixtures, run fake commands and embed throwaway keys.
+      - path: _test\.go
+        linters:
+          - gosec
+
+formatters:
+  enable:
+    - gofmt
+    - goimports

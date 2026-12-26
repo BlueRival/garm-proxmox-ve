@@ -1,0 +1,13 @@
+# scripts/test.sh fails below the coverage in .github/metrics.json. Codecov shows it on each pull request.
+coverage:
+  status:
+    project:
+      default:
+        target: 90%
+    patch:
+      default:
+        target: 80%
+ignore:
+  - internal/pvefake
+comment:
+  layout: 'condensed_header, diff, files'

@@ -1,0 +1,27 @@
+schema: 2
+name: garm-proxmox-ve
+type: os-package
+released: true
+categories: [releases, running-apps]
+mascot: border-collie
+tag_line: Run each GitHub Actions job in a new virtual machine on your own Proxmox VE servers.
+summary: If your team uses GitHub Actions, garm-proxmox-ve gives each job a new virtual machine on your Proxmox VE servers. When the job finishes, garm-proxmox-ve deletes the machine.
+repository: https://github.com/BlueRival/garm-proxmox-ve
+license: Apache-2.0
+requirements:
+  GARM: 0.2 or newer
+  Proxmox VE: 8.4 or newer
+  Processor: 64-bit x86
+badges:
+  - text: 'Release'
+    picture: https://github.com/BlueRival/garm-proxmox-ve/actions/workflows/release.yml/badge.svg
+    href: https://github.com/BlueRival/garm-proxmox-ve/actions/workflows/release.yml
+  - text: 'codecov'
+    picture: https://codecov.io/gh/BlueRival/garm-proxmox-ve/branch/main/graph/badge.svg
+    href: https://codecov.io/gh/BlueRival/garm-proxmox-ve
+  - text: 'Quality Gate Status'
+    picture: https://sonarqube.us/api/project_badges/measure?project=BlueRival_garm-proxmox-ve&metric=alert_status
+    href: https://sonarqube.us/summary/new_code?id=BlueRival_garm-proxmox-ve
+  - text: 'OpenSSF Scorecard'
+    picture: https://api.scorecard.dev/projects/github.com/BlueRival/garm-proxmox-ve/badge
+    href: https://scorecard.dev/viewer/?uri=github.com/BlueRival/garm-proxmox-ve
