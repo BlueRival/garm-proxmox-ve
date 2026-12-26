@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.6 - 2026-12-26
+
+- Internal: the project is marked as not shown on the website.
+
 ## 0.0.5 - 2026-12-26
 
 - Changed: the home page of the Debian package is the GitHub repository.
