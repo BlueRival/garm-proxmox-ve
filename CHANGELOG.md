@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.5 - 2026-12-26
+
+- Changed: the home page of the Debian package is the GitHub repository.
+
 ## 0.0.4 - 2026-12-26
 
 - Fixed: `init` trusted the certificate of the API address for GARM without asking, when no CA vouched for it.
