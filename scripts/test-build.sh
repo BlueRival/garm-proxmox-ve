@@ -22,7 +22,7 @@ fail() {
 (cd dist && sha256sum --check --quiet "${name}_checksums.txt")
 
 want="$(cd dist && printf '%s\n' -- * | tail -n +2)"
-[ "$want" = "$(printf '%s\n' ${name}_amd64.deb ${name}_arm64.deb ${name}_checksums.txt ${name}_linux_amd64.tar.gz ${name}_linux_arm64.tar.gz)" ] ||
+[[ "$want" == "$(printf '%s\n' ${name}_amd64.deb ${name}_arm64.deb ${name}_checksums.txt ${name}_linux_amd64.tar.gz ${name}_linux_arm64.tar.gz)" ]] ||
   fail "dist holds other files: $want"
 
 documents="$(find docs examples -type f | sort)"
@@ -30,15 +30,15 @@ for arch in amd64 arm64; do
   tar -tzf "dist/${name}_linux_$arch.tar.gz" | sed -n 's|^\./\(.*[^/]\)$|\1|p' | sort > "$work/files"
   printf '%s\n' LICENSE README.md "$name" "$documents" | sort | diff - "$work/files" ||
     fail "the archive for $arch holds other files"
-  [ "$(dpkg-deb --field "dist/${name}_$arch.deb" Version Architecture | tr '\n' ' ')" = "Version: $version Architecture: $arch " ] ||
+  [[ "$(dpkg-deb --field "dist/${name}_$arch.deb" Version Architecture | tr '\n' ' ')" == "Version: $version Architecture: $arch " ]] ||
     fail "the package for $arch has another version or architecture"
 done
 
 arch="$(dpkg --print-architecture)"
 tar -xzf "dist/${name}_linux_$arch.tar.gz" -C "$work" "./$name"
-[ "$("$work/$name" version)" = "$version" ] || fail "the program in the archive does not say version $version"
+[[ "$("$work/$name" version)" == "$version" ]] || fail "the program in the archive does not say version $version"
 
-if [ "${1:-}" = --install ]; then
+if [[ "${1:-}" == --install ]]; then
   # The commands of the home page, with a mock of curl that takes the files from dist.
   mkdir "$work/bin" "$work/home"
   cat > "$work/bin/curl" << 'EOF'
@@ -51,8 +51,8 @@ EOF
   grep -q "${name}_amd64.deb" "$work/install" || fail "the home page has no install commands"
   sed -i "s/amd64/$arch/g" "$work/install"
   (cd "$work/home" && DIST="$OLDPWD/dist" PATH="$work/bin:$PATH" bash -euo pipefail "$work/install")
-  [ "$("/usr/bin/$name" version)" = "$version" ] || fail "the installed program does not say version $version"
+  [[ "$("/usr/bin/$name" version)" == "$version" ]] || fail "the installed program does not say version $version"
   sudo dpkg --remove "$name"
-  [ ! -e "/usr/bin/$name" ] || fail "the program is still there after its package was removed"
+  [[ ! -e "/usr/bin/$name" ]] || fail "the program is still there after its package was removed"
 fi
 echo "The files in dist are correct."

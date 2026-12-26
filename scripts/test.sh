@@ -23,7 +23,7 @@ coverage="$(go tool cover -func=coverage.txt | awk '$1 == "total:" { sub("%", ""
 tests="$(jq -s '[.[] | select(.Action == "pass" and .Test != null)] | length' "$work/results")"
 echo "Coverage: $coverage percent. Tests: $tests."
 
-if [ "${1:-}" = --write ]; then
+if [[ "${1:-}" == --write ]]; then
   jq --argjson coverage "$coverage" --argjson tests "$tests" '.coverage = $coverage | .tests = $tests' "$metrics" > "$work/metrics"
   cp "$work/metrics" "$metrics"
 fi

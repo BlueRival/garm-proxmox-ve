@@ -138,17 +138,21 @@ snapshot() {
 build() {
 	step "Build"
 	local ref=${GARM_PROXMOX_VE_REF:-HEAD} archive
-	if [[ $ref == HEAD ]]; then archive="https://github.com/$REPO/archive/HEAD.tar.gz"; else archive="https://github.com/$REPO/archive/refs/heads/$ref.tar.gz"; fi
+	if [[ $ref == HEAD ]]; then archive="https://codeload.github.com/$REPO/tar.gz/HEAD"; else archive="https://codeload.github.com/$REPO/tar.gz/refs/heads/$ref"; fi
 	rm -rf "$WORK/src"
 	mkdir -p "$WORK/src"
-	wget -q -O- "$archive" | tar -xz --strip-components=1 -C "$WORK/src" || die "could not download $archive"
+	wget -q --max-redirect=0 -O- "$archive" | tar -xz --strip-components=1 -C "$WORK/src" || die "could not download $archive"
 	local go_version arch
 	go_version=$(awk '$1 == "go" { print $2 }' "$WORK/src/go.mod")
 	arch=$(dpkg --print-architecture)
 	if [[ $("$WORK/go/bin/go" env GOVERSION 2>/dev/null) != "go$go_version" ]]; then
 		info "downloading Go $go_version"
 		rm -rf "$WORK/go"
-		wget -q -O- "https://go.dev/dl/go$go_version.linux-$arch.tar.gz" | tar -xz -C "$WORK"
+		local go_archive="https://dl.google.com/go/go$go_version.linux-$arch.tar.gz"
+		wget -q --max-redirect=0 -O "$WORK/go.tar.gz" "$go_archive" || die "could not download $go_archive"
+		echo "$(wget -q --max-redirect=0 -O- "$go_archive.sha256")  $WORK/go.tar.gz" | sha256sum --check --quiet || die "the checksum of $go_archive is wrong"
+		tar -xzf "$WORK/go.tar.gz" -C "$WORK"
+		rm -f "$WORK/go.tar.gz"
 	fi
 	info "compiling"
 	(
