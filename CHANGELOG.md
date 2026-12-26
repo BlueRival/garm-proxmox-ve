@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.2 - 2026-12-26
+
+- Fixed: deleting a runner removed its VM number from the exclusion list of backup jobs.
+
 ## 0.0.1 - 2026-12-26
 
 - New: the first release of garm-proxmox-ve. It creates a new Proxmox VE virtual machine for each GitHub Actions job and deletes it when the job finishes.

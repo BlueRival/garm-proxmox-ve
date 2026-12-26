@@ -116,8 +116,12 @@ func TestClientLifecycle(t *testing.T) {
 		t.Fatalf("deleting a missing volume: got %v, want not found", err)
 	}
 
+	srv.BackupExcludes = []int{7005, 7006}
 	if err := c.Delete(ctx, "pve1", 7006); err != nil {
 		t.Fatal(err)
+	}
+	if !slices.Equal(srv.BackupExcludes, []int{7005, 7006}) {
+		t.Fatalf("deleting a VM left %v in the backup job, want 7005 and 7006", srv.BackupExcludes)
 	}
 	if _, err := c.VM(ctx, "pve1", 7006); !pve.IsNotFound(err) {
 		t.Fatalf("reading a deleted VM: got %v, want not found", err)

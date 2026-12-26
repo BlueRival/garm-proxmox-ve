@@ -458,11 +458,11 @@ func (c *Client) Shutdown(ctx context.Context, node string, vmid int) error {
 	return nil
 }
 
-// Delete destroys a stopped VM, its disks and its references in backup
-// jobs, replication jobs and HA, then waits.
+// Delete destroys a stopped VM and its disks, then waits. It does not use the
+// purge option of Proxmox: that also takes the VMID out of the backup jobs that
+// exclude it, and a later runner with the same VMID would be backed up.
 func (c *Client) Delete(ctx context.Context, node string, vmid int) error {
 	task, err := c.api.NodeRef(node).VirtualMachineRef(vmid).Delete(ctx, &proxmox.VirtualMachineDeleteOptions{
-		Purge:                    proxmox.IntOrBool(true),
 		DestroyUnreferencedDisks: proxmox.IntOrBool(true),
 	})
 	if err != nil {
