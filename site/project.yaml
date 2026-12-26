@@ -2,6 +2,7 @@ schema: 2
 name: garm-proxmox-ve
 type: os-package
 released: true
+enabled: false
 categories: [releases, running-apps]
 mascot: border-collie
 tag_line: Run each GitHub Actions job in a new virtual machine on your own Proxmox VE servers.
