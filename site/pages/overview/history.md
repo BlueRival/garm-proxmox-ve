@@ -1,3 +1,7 @@
+## 0.0.4 - 2026-12-26
+
+- Fixed: `init` trusted the certificate of the API address for GARM without asking, when no CA vouched for it.
+
 ## 0.0.3 - 2026-12-26
 
 - Internal: the smoke test checks what it downloads.
