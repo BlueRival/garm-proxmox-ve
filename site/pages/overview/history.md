@@ -1,3 +1,7 @@
+## 0.0.7 - 2026-12-27
+
+- Fixed: a VM that was just cloned was reported to GARM under a placeholder name, and could not be deleted until Proxmox VE listed its real name.
+
 ## 0.0.6 - 2026-12-26
 
 - Internal: the project is marked as not shown on the website.
