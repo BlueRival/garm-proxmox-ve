@@ -132,7 +132,7 @@ func (p *Provider) createInstance(ctx context.Context, bootstrap commonParams.Bo
 		return nil, err
 	}
 	defer unlock()
-	guests, err := p.api.Guests(ctx)
+	guests, err := p.guests(ctx)
 	if err != nil {
 		return nil, err
 	}

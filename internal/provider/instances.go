@@ -19,7 +19,7 @@ import (
 // instance. It returns a not-found error (exit code 30) if no VM tagged for
 // this controller has that name.
 func (p *Provider) GetInstance(ctx context.Context, instance string) (commonParams.ProviderInstance, error) {
-	guests, err := p.api.Guests(ctx)
+	guests, err := p.guests(ctx)
 	if err != nil {
 		return commonParams.ProviderInstance{}, err
 	}
@@ -53,14 +53,14 @@ func (p *Provider) GetInstance(ctx context.Context, instance string) (commonPara
 // ListInstances returns the instances of a pool: the VMs tagged with this
 // controller and with the pool ID.
 func (p *Provider) ListInstances(ctx context.Context, poolID string) ([]commonParams.ProviderInstance, error) {
-	guests, err := p.api.Guests(ctx)
+	guests, err := p.guests(ctx)
 	if err != nil {
 		return nil, err
 	}
 	tag := poolTag(poolID)
 	out := []commonParams.ProviderInstance{}
 	for _, g := range guests {
-		if p.owned(g) && (poolID == "" || g.HasTag(tag)) {
+		if p.owned(g) && !hasPlaceholderName(g) && (poolID == "" || g.HasTag(tag)) {
 			out = append(out, p.toInstance(g))
 		}
 	}
@@ -71,7 +71,7 @@ func (p *Provider) ListInstances(ctx context.Context, poolID string) ([]commonPa
 // data. A missing VM is not an error.
 func (p *Provider) DeleteInstance(ctx context.Context, instance string) error {
 	log := p.log.With("command", "DeleteInstance", "instance", instance)
-	guests, err := p.api.Guests(ctx)
+	guests, err := p.guests(ctx)
 	if err != nil {
 		return err
 	}
@@ -98,7 +98,7 @@ func (p *Provider) DeleteInstance(ctx context.Context, instance string) error {
 
 // RemoveAllInstances deletes every VM tagged with this controller.
 func (p *Provider) RemoveAllInstances(ctx context.Context) error {
-	guests, err := p.api.Guests(ctx)
+	guests, err := p.guests(ctx)
 	if err != nil {
 		return err
 	}
@@ -163,7 +163,7 @@ func (p *Provider) Stop(ctx context.Context, instance string, force bool) error 
 }
 
 func (p *Provider) findOne(ctx context.Context, instance string) (pve.Guest, error) {
-	guests, err := p.api.Guests(ctx)
+	guests, err := p.guests(ctx)
 	if err != nil {
 		return pve.Guest{}, err
 	}
@@ -176,6 +176,37 @@ func (p *Provider) findOne(ctx context.Context, instance string) (pve.Guest, err
 	default:
 		return pve.Guest{}, fmt.Errorf("%d VMs are named %s", len(matches), instance)
 	}
+}
+
+// guests returns the guest list with the real names of the VMs in the range.
+// For some seconds after a clone, Proxmox lists a VM without a name or as
+// "VM <number>". GARM must never see that: it knows no runner of that name.
+func (p *Provider) guests(ctx context.Context) ([]pve.Guest, error) {
+	listed, err := p.api.Guests(ctx)
+	if err != nil {
+		return nil, err
+	}
+	guests := make([]pve.Guest, 0, len(listed))
+	for _, g := range listed {
+		if g.Type == "qemu" && p.cfg.InRange(g.VMID) && hasPlaceholderName(g) {
+			vm, err := p.api.VM(ctx, g.Node, g.VMID)
+			if pve.IsNotFound(err) {
+				continue
+			}
+			if err != nil {
+				return nil, err
+			}
+			if vm.Config != nil && vm.Config.Name != "" {
+				g.Name = vm.Config.Name
+			}
+		}
+		guests = append(guests, g)
+	}
+	return guests, nil
+}
+
+func hasPlaceholderName(g pve.Guest) bool {
+	return g.Name == "" || g.Name == fmt.Sprintf("VM %d", g.VMID)
 }
 
 // ownedByName returns the owned VMs named name.
